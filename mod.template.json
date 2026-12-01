@@ -9,7 +9,7 @@
   "dependencies": [],
   "modFiles": [],
   "libraryFiles": [
-    "${binary}"
+    "libcustom-types.so"
   ],
   "fileCopies": [],
   "copyExtensions": [],

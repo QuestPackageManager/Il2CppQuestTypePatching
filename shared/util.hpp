@@ -1,9 +1,9 @@
 #pragma once
 
 #include "_config.h"
-#include "beatsaber-hook/shared/api.hpp"
-#include "beatsaber-hook/shared/exceptions.hpp"
-#include "beatsaber-hook/shared/types.hpp"
+#include "beatsaber-hook/api.hpp"
+#include "beatsaber-hook/exceptions.hpp"
+#include "beatsaber-hook/types.hpp"
 
 namespace custom_types {
     template <class F>

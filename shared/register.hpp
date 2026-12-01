@@ -3,7 +3,7 @@
 #include "_config.h"
 #include "logging.hpp"
 #include "types.hpp"
-#include "beatsaber-hook/shared/api.hpp"
+#include "beatsaber-hook/api.hpp"
 
 #include <list>
 #include <mutex>

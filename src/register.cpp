@@ -2,10 +2,10 @@
 
 #include "extra-typedefs.hpp"
 #include "logging.hpp"
-#include "beatsaber-hook/shared/binary.hpp"
-#include "beatsaber-hook/shared/capstone.hpp"
-#include "beatsaber-hook/shared/debug.hpp"
-#include "beatsaber-hook/shared/hooking.hpp"
+#include "beatsaber-hook/binary.hpp"
+#include "beatsaber-hook/capstone.hpp"
+#include "beatsaber-hook/debug.hpp"
+#include "beatsaber-hook/hooking.hpp"
 
 #include <filesystem>
 #include <limits>

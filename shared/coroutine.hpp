@@ -1,9 +1,9 @@
 #pragma once
 
 #include "macros.hpp"
-#include "beatsaber-hook/shared/find.hpp"
-#include "beatsaber-hook/shared/members.hpp"
-#include "beatsaber-hook/shared/types.hpp"
+#include "beatsaber-hook/find.hpp"
+#include "beatsaber-hook/members.hpp"
+#include "beatsaber-hook/types.hpp"
 
 #include <coroutine>
 

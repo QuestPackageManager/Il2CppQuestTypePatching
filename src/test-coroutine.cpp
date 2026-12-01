@@ -1,7 +1,7 @@
 #ifdef LOCAL_TEST_COROUTINE
 #include "coroutine.hpp"
 #include "register.hpp"
-#include "beatsaber-hook/shared/hooking.hpp"
+#include "beatsaber-hook/hooking.hpp"
 
 #include <chrono>
 

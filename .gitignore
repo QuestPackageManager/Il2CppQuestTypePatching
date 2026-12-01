@@ -10,6 +10,7 @@ extern/
 ndkpath.txt
 qpm_defines.cmake
 extern.cmake
+toolchain.json
 mod.json
 
 # Build outputs and artifacts

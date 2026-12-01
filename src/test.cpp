@@ -6,13 +6,13 @@
 #include "macros.hpp"
 #include "register.hpp"
 #include "types.hpp"
-#include "beatsaber-hook/shared/api.hpp"
-#include "beatsaber-hook/shared/debug.hpp"
-#include "beatsaber-hook/shared/find.hpp"
-#include "beatsaber-hook/shared/hooking.hpp"
-#include "beatsaber-hook/shared/stringw.hpp"
-#include "beatsaber-hook/shared/types.hpp"
-#include "scotland2/shared/loader.hpp"
+#include "beatsaber-hook/api.hpp"
+#include "beatsaber-hook/debug.hpp"
+#include "beatsaber-hook/find.hpp"
+#include "beatsaber-hook/hooking.hpp"
+#include "beatsaber-hook/stringw.hpp"
+#include "beatsaber-hook/types.hpp"
+#include "scotland2/loader.hpp"
 
 #include <unordered_map>
 
