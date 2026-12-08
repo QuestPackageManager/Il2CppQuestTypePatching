@@ -14,10 +14,12 @@ on:
     branches:
       - "master"
 
+permissions:
+  contents: write
+
 env:
   module_id: custom-types
   qmod_name: CustomTypes
-  cache-name: customtypes_cache
 
 jobs:
   build:
@@ -46,6 +48,7 @@ jobs:
         workflow_token: ${{ secrets.GITHUB_TOKEN }}
         restore: true
         cache: true
+        resolve_ndk: true
 
       # if we have a tag, we are making a qpm release
     - name: Setup qpm for release
@@ -55,6 +58,7 @@ jobs:
         workflow_token: ${{ secrets.GITHUB_TOKEN }}
         restore: true
         cache: true
+        resolve_ndk: true
         publish: 'late'
         publish_token: ${{ secrets.QPM_KEY }}
         version: ${{ steps.version.outputs.VERSION }}
@@ -107,7 +111,7 @@ jobs:
       id: upload_file_release
       uses: softprops/action-gh-release@v3
       with:
-        tag_name: ${{ github.event.inputs.version }}
+        tag_name: ${{ steps.version.outputs.TAG }}
         body: |
           Build ID: ${{ steps.libname.outputs.BUILD_ID }}
         files: |

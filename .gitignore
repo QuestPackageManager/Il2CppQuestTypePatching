@@ -17,6 +17,7 @@ mod.json
 build/
 *.zip
 *.qmod
+*.qpkg
 
 # Script outputs and artifacts
 *.txt

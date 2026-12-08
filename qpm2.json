@@ -72,11 +72,11 @@
   "devDependencies": {
     "mod-scripts": {
       "versionRange": "^1.0.0",
-      "qmod": "required"
+      "qmod": "none"
     },
     "capstone": {
       "versionRange": "^5.0.9",
-      "qmod": "required"
+      "qmod": "none"
     }
   },
   "dependenciesDirectory": "extern",
