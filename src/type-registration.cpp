@@ -8,7 +8,9 @@
 #include <unordered_set>
 
 namespace custom_types {
-    TypeDefinitionIndex Register::typeIdx = kTypeDefinitionIndexInvalid;
+    // Start at kTypeDefinitionIndexInvalid - 1 (-2) so custom type indices never collide with
+    // IL2CPP's kTypeDefinitionIndexInvalid (-1) sentinel.
+    TypeDefinitionIndex Register::typeIdx = kTypeDefinitionIndexInvalid - 1;
 
     Il2CppType* TypeRegistration::createType() {
         // Create type using typeIdx
