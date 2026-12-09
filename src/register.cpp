@@ -283,7 +283,7 @@ namespace custom_types {
         // defined.
         metadata->customAttributeStart = 0;
         img->customAttributeCount = 0;
-        metadata->entryPointIndex = 0;
+        metadata->entryPointIndex = -1;
         // TODO: Populate this in a more reasonable way
         // auto* codegen = new Il2CppCodeGenModule{Il2CppCodeGenModule{
         //     .moduleName = name.data(),
