@@ -55,30 +55,30 @@
       "id": "custom-types"
     },
     "dependencies": {
-      "flamingo": {
-        "versionRange": "^1.1.2",
-        "qmod": "required"
-      },
-      "beatsaber-hook": {
-        "versionRange": "^9.3.0",
-        "qmod": "required"
-      },
       "paper2_scotland2": {
         "versionRange": "^4.7.0",
+        "qmod": "required"
+      },
+      "flamingo": {
+        "versionRange": "^1.1.2",
         "qmod": "required"
       },
       "scotland2": {
         "versionRange": "^0.1.2",
         "qmod": "none"
+      },
+      "beatsaber-hook": {
+        "versionRange": "^9.5.0",
+        "qmod": "required"
       }
     },
     "devDependencies": {
-      "capstone": {
-        "versionRange": "^5.0.9",
-        "qmod": "none"
-      },
       "mod-scripts": {
         "versionRange": "^1.0.0",
+        "qmod": "none"
+      },
+      "capstone": {
+        "versionRange": "^5.0.9",
         "qmod": "none"
       }
     },
@@ -99,31 +99,23 @@
       ],
       "restoredEnv": {}
     },
-    "scotland2": {
-      "restoredVersion": "0.1.9",
-      "qpkgChecksum": "1aa400bbe4c9d7a87f81673267b422deb9005fb4cf2e03164a838eb04dd2be47",
+    "mod-scripts": {
+      "restoredVersion": "1.0.4",
+      "qpkgChecksum": "aa6df48f2cdef33e615d2b778851c39ed37165bf230cae860b1ccbee57d799f4",
+      "restoredBinaries": [],
+      "restoredEnv": {}
+    },
+    "beatsaber-hook": {
+      "restoredVersion": "9.5.0",
+      "qpkgChecksum": "96c4b6d51af0cf582060987f195702253057fc6c45c8532a8098d6864ba7fd4f",
       "restoredBinaries": [
-        "build/libsl2.so"
+        "build/libbeatsaber-hook.so"
       ],
       "restoredEnv": {}
     },
     "libil2cpp": {
       "restoredVersion": "39.0.1",
       "qpkgChecksum": "d842433f7b4674588bbb10cd269914390b2c2baa4d99e99d0cb2133e997305df",
-      "restoredBinaries": [],
-      "restoredEnv": {}
-    },
-    "beatsaber-hook": {
-      "restoredVersion": "9.4.3",
-      "qpkgChecksum": "3f42a091bbb3ba9734b664faacd972097d3a29c5dbfe7a699b6737ece12295f6",
-      "restoredBinaries": [
-        "build/libbeatsaber-hook.so"
-      ],
-      "restoredEnv": {}
-    },
-    "mod-scripts": {
-      "restoredVersion": "1.0.3",
-      "qpkgChecksum": "4daa7cc5754e92b932ccb49f663ff739b3f54173b9619790054c62438f929964",
       "restoredBinaries": [],
       "restoredEnv": {}
     },
@@ -140,6 +132,14 @@
       "qpkgChecksum": "da6439e3f0f09384cdcf95ee5329ad990ae8d0f96b0e661b093231a955b21f75",
       "restoredBinaries": [
         "build/arm64-v8a/libpaper2_scotland2.so"
+      ],
+      "restoredEnv": {}
+    },
+    "scotland2": {
+      "restoredVersion": "0.1.9",
+      "qpkgChecksum": "1aa400bbe4c9d7a87f81673267b422deb9005fb4cf2e03164a838eb04dd2be47",
+      "restoredBinaries": [
+        "build/libsl2.so"
       ],
       "restoredEnv": {}
     },

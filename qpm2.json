@@ -61,7 +61,7 @@
       "qmod": "required"
     },
     "beatsaber-hook": {
-      "versionRange": "^9.3.0",
+      "versionRange": "^9.5.0",
       "qmod": "required"
     },
     "scotland2": {
