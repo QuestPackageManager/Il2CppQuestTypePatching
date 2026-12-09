@@ -34,7 +34,7 @@
         "python ./extern/includes/mod-scripts/restart.py $0:?"
       ]
     },
-    "ndk": "^29.0.14206865",
+    "ndk": "^30.0.16248370",
     "outBinaries": [
       "build/libcustom-types.so"
     ],
