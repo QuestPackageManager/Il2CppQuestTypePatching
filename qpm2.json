@@ -1,0 +1,89 @@
+{
+  "configVersion": "2.0.0",
+  "id": "custom-types",
+  "version": "0.21.2",
+  "additionalData": {
+    "description": "",
+    "license": "",
+    "url": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching"
+  },
+  "workspace": {
+    "scripts": {
+      "build": [
+        "python ./extern/includes/mod-scripts/build.py $0:?"
+      ],
+      "build-coro": [
+        "python ./extern/includes/mod-scripts/build.py -C=-DLOCAL_TEST_COROUTINE=\"\" $0:?"
+      ],
+      "build-test": [
+        "python ./extern/includes/mod-scripts/build.py -C=-DLOCAL_TEST=\"\" $0:?"
+      ],
+      "copy": [
+        "python ./extern/includes/mod-scripts/cpy.py $0:?"
+      ],
+      "dbg": [
+        "python ./extern/includes/mod-scripts/dbg.py $0:?"
+      ],
+      "log": [
+        "python ./extern/includes/mod-scripts/log.py -t CustomTypes $0:?"
+      ],
+      "profile": [
+        "python ./extern/includes/mod-scripts/profile.py $0:?"
+      ],
+      "restart": [
+        "python ./extern/includes/mod-scripts/restart.py $0:?"
+      ]
+    },
+    "ndk": "^30.0.16248370",
+    "outBinaries": [
+      "build/libcustom-types.so"
+    ],
+    "toolchainOut": "toolchain.json",
+    "cmake": true
+  },
+  "qmod": {
+    "id": "custom-types",
+    "template": "mod.template.json",
+    "output": "CustomTypes.qmod",
+    "searchDirs": [
+      "./extern/libs",
+      "./build"
+    ],
+    "includeFiles": []
+  },
+  "dependencies": {
+    "paper2_scotland2": {
+      "versionRange": "^4.7.0",
+      "qmod": "required"
+    },
+    "flamingo": {
+      "versionRange": "^1.1.2",
+      "qmod": "required"
+    },
+    "beatsaber-hook": {
+      "versionRange": "^9.5.0",
+      "qmod": "required"
+    },
+    "scotland2": {
+      "versionRange": "^0.1.10",
+      "qmod": "none"
+    }
+  },
+  "devDependencies": {
+    "mod-scripts": {
+      "versionRange": "^1.0.0",
+      "qmod": "none"
+    },
+    "capstone": {
+      "versionRange": "^5.0.9",
+      "qmod": "none"
+    }
+  },
+  "dependenciesDirectory": "extern",
+  "sharedDirectory": "shared",
+  "compileOptions": {
+    "cppFlags": [
+      "-Wno-invalid-offsetof"
+    ]
+  }
+}

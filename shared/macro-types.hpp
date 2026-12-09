@@ -1,6 +1,6 @@
 #pragma once
 
-#include "beatsaber-hook/shared/api.hpp"
+#include "beatsaber-hook/api.hpp"
 
 namespace custom_types {
     template <typename T, typename R, Il2CppTypeEnum typeEnum_, size_t baseSize>

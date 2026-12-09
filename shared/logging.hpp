@@ -1,7 +1,7 @@
 #pragma once
 
 #include "_config.h"
-#include "beatsaber-hook/shared/config.hpp"
+#include "beatsaber-hook/config.hpp"
 
 #include <string_view>
 

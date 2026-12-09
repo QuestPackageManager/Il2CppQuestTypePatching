@@ -1,7 +1,7 @@
 #pragma once
 
 #include "logging.hpp"
-#include "beatsaber-hook/shared/capstone.hpp"
+#include "beatsaber-hook/capstone.hpp"
 
 namespace cs {
     template <class T, uint32_t nToRetOn, auto match, auto skip, int retCount = -1, size_t szBytes = 4096>

@@ -75,9 +75,9 @@ namespace {
 
 #include "capstone-helpers.hpp"
 #include "logging.hpp"
-#include "beatsaber-hook/shared/api.hpp"
-#include "beatsaber-hook/shared/capstone.hpp"
-#include "beatsaber-hook/shared/hooking.hpp"
+#include "beatsaber-hook/api.hpp"
+#include "beatsaber-hook/capstone.hpp"
+#include "beatsaber-hook/hooking.hpp"
 
 namespace {
 

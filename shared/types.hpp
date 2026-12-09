@@ -2,7 +2,7 @@
 
 #include "_config.h"
 #include "logging.hpp"
-#include "beatsaber-hook/shared/types.hpp"
+#include "beatsaber-hook/types.hpp"
 
 struct Il2CppType;
 struct ParameterInfo;

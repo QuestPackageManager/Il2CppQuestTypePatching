@@ -1,4 +1,4 @@
-#include "beatsaber-hook/shared/find.hpp"
+#include "beatsaber-hook/find.hpp"
 #include "extra-typedefs.hpp"
 #include "logging.hpp"
 #include "register.hpp"

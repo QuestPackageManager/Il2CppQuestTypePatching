@@ -5,9 +5,9 @@
 #include "register.hpp"
 #include "types.hpp"
 #include "util.hpp"
-#include "beatsaber-hook/shared/members.hpp"
-#include "beatsaber-hook/shared/types.hpp"
-#include "beatsaber-hook/shared/utils.hpp"
+#include "beatsaber-hook/members.hpp"
+#include "beatsaber-hook/types.hpp"
+#include "beatsaber-hook/utils.hpp"
 
 #include <stddef.h>
 #include <stdint.h>

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.shared.schema.json",
+  "config": {
+    "configVersion": "2.0.0",
+    "id": "custom-types",
+    "version": "0.21.2",
+    "additionalData": {
+      "description": "",
+      "author": "",
+      "license": "",
+      "url": "https://github.com/QuestPackageManager/Il2CppQuestTypePatching"
+    },
+    "workspace": {
+      "scripts": {
+        "build": [
+          "python ./extern/includes/mod-scripts/build.py $0:?"
+        ],
+        "build-coro": [
+          "python ./extern/includes/mod-scripts/build.py -C=-DLOCAL_TEST_COROUTINE=\"\" $0:?"
+        ],
+        "build-test": [
+          "python ./extern/includes/mod-scripts/build.py -C=-DLOCAL_TEST=\"\" $0:?"
+        ],
+        "copy": [
+          "python ./extern/includes/mod-scripts/cpy.py $0:?"
+        ],
+        "dbg": [
+          "python ./extern/includes/mod-scripts/dbg.py $0:?"
+        ],
+        "log": [
+          "python ./extern/includes/mod-scripts/log.py -t CustomTypes $0:?"
+        ],
+        "profile": [
+          "python ./extern/includes/mod-scripts/profile.py $0:?"
+        ],
+        "restart": [
+          "python ./extern/includes/mod-scripts/restart.py $0:?"
+        ]
+      },
+      "ndk": "^30.0.16248370",
+      "outBinaries": [
+        "build/libcustom-types.so"
+      ],
+      "toolchainOut": "toolchain.json",
+      "cmake": true
+    },
+    "qmod": {
+      "output": "CustomTypes.qmod",
+      "template": "mod.template.json",
+      "searchDirs": [
+        "./extern/libs",
+        "./build"
+      ],
+      "includeFiles": [],
+      "id": "custom-types"
+    },
+    "dependencies": {
+      "flamingo": {
+        "versionRange": "^1.1.2",
+        "qmod": "required"
+      },
+      "scotland2": {
+        "versionRange": "^0.1.10",
+        "qmod": "none"
+      },
+      "beatsaber-hook": {
+        "versionRange": "^9.5.0",
+        "qmod": "required"
+      },
+      "paper2_scotland2": {
+        "versionRange": "^4.7.0",
+        "qmod": "required"
+      }
+    },
+    "devDependencies": {
+      "mod-scripts": {
+        "versionRange": "^1.0.0",
+        "qmod": "none"
+      },
+      "capstone": {
+        "versionRange": "^5.0.9",
+        "qmod": "none"
+      }
+    },
+    "dependenciesDirectory": "extern",
+    "sharedDirectory": "shared",
+    "compileOptions": {
+      "cppFlags": [
+        "-Wno-invalid-offsetof"
+      ]
+    }
+  },
+  "restoredDependencies": {
+    "capstone": {
+      "restoredVersion": "5.0.10",
+      "qpkgChecksum": "b151714a7867572f4b72b3ce504e46e35ca43682de1eeb972f33d2d32c9136fd",
+      "restoredBinaries": [
+        "libcapstone.a"
+      ],
+      "restoredEnv": {}
+    },
+    "scotland2": {
+      "restoredVersion": "0.1.10",
+      "qpkgChecksum": "3588cd163e5cf7c6dd00e2a09d314fe0fd91f1224c47c27d79a5a7ba636804dd",
+      "restoredBinaries": [
+        "build/libsl2.so"
+      ],
+      "restoredEnv": {}
+    },
+    "libil2cpp": {
+      "restoredVersion": "39.0.1",
+      "qpkgChecksum": "d842433f7b4674588bbb10cd269914390b2c2baa4d99e99d0cb2133e997305df",
+      "restoredBinaries": [],
+      "restoredEnv": {}
+    },
+    "flamingo": {
+      "restoredVersion": "1.3.3",
+      "qpkgChecksum": "0e0e706fd3130af5930d04a264289c05ad3dde14d8a75d63de8b7d3e31f02eac",
+      "restoredBinaries": [
+        "build/libflamingo.so"
+      ],
+      "restoredEnv": {}
+    },
+    "mod-scripts": {
+      "restoredVersion": "1.0.4",
+      "qpkgChecksum": "aa6df48f2cdef33e615d2b778851c39ed37165bf230cae860b1ccbee57d799f4",
+      "restoredBinaries": [],
+      "restoredEnv": {}
+    },
+    "paper2_scotland2": {
+      "restoredVersion": "4.8.1",
+      "qpkgChecksum": "da6439e3f0f09384cdcf95ee5329ad990ae8d0f96b0e661b093231a955b21f75",
+      "restoredBinaries": [
+        "build/arm64-v8a/libpaper2_scotland2.so"
+      ],
+      "restoredEnv": {}
+    },
+    "beatsaber-hook": {
+      "restoredVersion": "9.5.0",
+      "qpkgChecksum": "96c4b6d51af0cf582060987f195702253057fc6c45c8532a8098d6864ba7fd4f",
+      "restoredBinaries": [
+        "build/libbeatsaber-hook.so"
+      ],
+      "restoredEnv": {}
+    },
+    "fmt": {
+      "restoredVersion": "12.2.1",
+      "qpkgChecksum": "918012cba1ed2c388ffab91a7bf66e101d0afea8581f0aad9d971097f4217e7d",
+      "restoredBinaries": [],
+      "restoredEnv": {}
+    }
+  },
+  "env": {}
+}

@@ -14,28 +14,23 @@ on:
     branches:
       - "master"
 
+permissions:
+  contents: write
+
 env:
   module_id: custom-types
   qmod_name: CustomTypes
-  cache-name: customtypes_cache
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
       name: Checkout
       with:
         submodules: true
         lfs: true
-
-    - uses: seanmiddleditch/gha-setup-ninja@v3
-
-    - name: Create ndkpath.txt
-      run: |
-        echo $ANDROID_NDK_HOME > ${GITHUB_WORKSPACE}/ndkpath.txt
-        cat ${GITHUB_WORKSPACE}/ndkpath.txt
 
     # get version from pushed tag
     - name: Extract version
@@ -48,36 +43,34 @@ jobs:
     # if we don't have a tag, don't do anything special
     - name: Setup qpm
       if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-      uses: Fernthedev/qpm-action@v1
+      uses: Fernthedev/qpm-action@v2
       with:
         workflow_token: ${{ secrets.GITHUB_TOKEN }}
         restore: true
         cache: true
-        publish: false
+        resolve_ndk: true
 
       # if we have a tag, we are making a qpm release
     - name: Setup qpm for release
       if: startsWith(github.ref, 'refs/tags/v')
-      uses: Fernthedev/qpm-action@v1
+      uses: Fernthedev/qpm-action@v2
       with:
         workflow_token: ${{ secrets.GITHUB_TOKEN }}
         restore: true
         cache: true
+        resolve_ndk: true
         publish: 'late'
         publish_token: ${{ secrets.QPM_KEY }}
         version: ${{ steps.version.outputs.VERSION }}
         tag: ${{ steps.version.outputs.TAG }}
-        qpm_release_bin: true
-        qpm_debug_bin: true
-        qpm_qmod: ${{ env.qmod_name }}.qmod
 
     - name: QPM Collapse
-      run: qpm collapse
+      run: qpm2 collapse
 
     - name: Build & Create qmod
       run: |
         cd ${GITHUB_WORKSPACE}
-        qpm qmod zip
+        qpm2 qmod zip
 
     - name: Get Library Name
       id: libname
@@ -86,26 +79,27 @@ jobs:
         pattern="lib${module_id}*.so"
         files=( $pattern )
         echo "NAME=${files[0]}" >> ${GITHUB_OUTPUT}
+        echo "BUILD_ID=$(readelf -n ${files[0]} | grep -Po "(?<=Build ID: )[0-9a-f]+")" >> ${GITHUB_OUTPUT}
 
     - name: Rename debug artifact
       run: mv "./build/debug/${{ steps.libname.outputs.NAME }}" "./build/debug_${{ steps.libname.outputs.NAME }}"
 
     - name: Upload non-debug artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ steps.libname.outputs.NAME }}
         path: ./build/${{ steps.libname.outputs.NAME }}
         if-no-files-found: error
 
     - name: Upload debug artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: debug_${{ steps.libname.outputs.NAME }}
         path: ./build/debug_${{ steps.libname.outputs.NAME }}
         if-no-files-found: error
 
     - name: Upload qmod artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{env.qmod_name}}.qmod
         path: ./${{ env.qmod_name }}.qmod
@@ -115,9 +109,11 @@ jobs:
     - name: Upload release artifacts
       if: startsWith(github.ref, 'refs/tags/v')
       id: upload_file_release
-      uses: softprops/action-gh-release@v0.1.15
+      uses: softprops/action-gh-release@v3
       with:
-        tag_name: ${{ github.event.inputs.version }}
+        tag_name: ${{ steps.version.outputs.TAG }}
+        body: |
+          Build ID: ${{ steps.libname.outputs.BUILD_ID }}
         files: |
           ./build/${{ steps.libname.outputs.NAME }}
           ./build/debug_${{ steps.libname.outputs.NAME }}
