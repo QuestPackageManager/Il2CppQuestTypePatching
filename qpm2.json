@@ -65,7 +65,7 @@
       "qmod": "required"
     },
     "scotland2": {
-      "versionRange": "^0.1.2",
+      "versionRange": "^0.1.10",
       "qmod": "none"
     }
   },
