@@ -7,10 +7,22 @@ namespace custom_types::Helpers {
     DEFINE_TYPE(custom_types::Helpers, ResetableCoroutine);
     DEFINE_TYPE(custom_types::Helpers, StandardCoroutine);
 
+    namespace {
+        void raiseManagedException(char const* ns, char const* name, char const* msg) {
+            i2c::functions::initialize();
+            auto* ex = i2c::functions::exception_from_name_msg(i2c::functions::get_corlib(), ns, name, msg ? msg : "");
+            if (ex) {
+                i2c::functions::raise_exception(ex);
+            }
+            custom_types::logger.error("Failed to create managed exception {}.{}: {}", ns, name, msg ? msg : "");
+        }
+    }
+
     struct InternalHelper {
         static bool MoveNextHelper(Coroutine*& currentCoro, Wrapper& current) {
-            if (!currentCoro) {
-                // If we do not have a current coroutine, we exit immediately.
+            if (!currentCoro || !currentCoro->m_coroutine || currentCoro->m_coroutine.done()) {
+                // If we do not have an active coroutine handle, exit immediately without resuming.
+                current = nullptr;
                 return false;
             }
             // Each call to MoveNext performs the following:
@@ -32,20 +44,30 @@ namespace custom_types::Helpers {
             // }
             // reset value, we have nothing
             current = nullptr;
-            currentCoro->m_coroutine.resume();
-            if (currentCoro->m_coroutine.done()) {
-                current.instance = nullptr;
+            try {
+                currentCoro->m_coroutine.resume();
+                if (currentCoro->m_coroutine.done()) {
+                    current.instance = nullptr;
 
-                // this was originally here but it caused crashes in the tests and seems to be a memory leak anyways
-                // currentCoro = nullptr;
+                    // this was originally here but it caused crashes in the tests and seems to be a memory leak anyways
+                    // currentCoro = nullptr;
 
-                // TODO: See if there is ever a case where this caught exception would
-                // result in the coroutine not properly being reset ex: current not being
-                // set to nullptr, currentCoro not being set to nullptr
-                if (currentCoro->m_coroutine.promise().failed()) {
-                    currentCoro->m_coroutine.promise().rethrow_if_exception();
+                    // TODO: See if there is ever a case where this caught exception would
+                    // result in the coroutine not properly being reset ex: current not being
+                    // set to nullptr, currentCoro not being set to nullptr
+                    if (currentCoro->m_coroutine.promise().failed()) {
+                        currentCoro->m_coroutine.promise().rethrow_if_exception();
+                    }
+
+                    return false;
                 }
-
+            } catch (std::exception const& e) {
+                current.instance = nullptr;
+                raiseManagedException("System", "Exception", e.what());
+                return false;
+            } catch (...) {
+                current.instance = nullptr;
+                raiseManagedException("System", "Exception", "Unhandled C++ exception in coroutine");
                 return false;
             }
             // Otherwise, get the next current value
@@ -66,7 +88,8 @@ namespace custom_types::Helpers {
 
     bool ResetableCoroutine::MoveNext() {
         if (!valid) {
-            throw CoroutineDisposed();
+            raiseManagedException("System", "ObjectDisposedException", "Coroutine instance is already disposed!");
+            return false;
         }
         return InternalHelper::MoveNextHelper(currentCoro, current);
     }
@@ -88,7 +111,8 @@ namespace custom_types::Helpers {
 
     void ResetableCoroutine::Reset() {
         if (!valid) {
-            throw CoroutineDisposed();
+            raiseManagedException("System", "ObjectDisposedException", "Coroutine instance is already disposed!");
+            return;
         }
         // When we reset this coroutine, we need to destroy our current coroutine.
         // Then we need to get a new one
@@ -117,7 +141,8 @@ namespace custom_types::Helpers {
 
     bool StandardCoroutine::MoveNext() {
         if (!valid) {
-            throw CoroutineDisposed();
+            raiseManagedException("System", "ObjectDisposedException", "Coroutine instance is already disposed!");
+            return false;
         }
         return InternalHelper::MoveNextHelper(currentCoro, current);
     }
@@ -137,7 +162,7 @@ namespace custom_types::Helpers {
     }
 
     void StandardCoroutine::Reset() {
-        throw CoroutineNotResettable();
+        raiseManagedException("System", "NotSupportedException", "StandardCoroutine is not resettable!");
     }
 
     void StandardCoroutine::Finalize() {

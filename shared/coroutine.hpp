@@ -282,7 +282,7 @@ namespace custom_types::Helpers {
         /// @return The created coroutine instance, wrapped in a CoroP.
         template <bool Manual = false>
         static CoroP<ResetableCoroutine> New(auto func, auto... args) {
-            return New(std::function<Coroutine()>([func, args...] { return func(args...); }));
+            return New<Manual>(std::function<Coroutine()>([func, args...] { return func(args...); }));
         }
 
         /// @brief Creates a new ResetableCoroutine from the provided Coroutine creator instance function and arguments used to invoke it.
@@ -298,7 +298,7 @@ namespace custom_types::Helpers {
         /// @return The created coroutine instance, wrapped in a CoroP.
         template <bool Manual = false>
         static CoroP<ResetableCoroutine> New(auto func, auto* instance, auto... args) {
-            return New(std::function<Coroutine()>([func, instance, args...] { return std::invoke_r<Coroutine>(func, instance, args...); }));
+            return New<Manual>(std::function<Coroutine()>([func, instance, args...] { return std::invoke_r<Coroutine>(func, instance, args...); }));
         }
     };
 

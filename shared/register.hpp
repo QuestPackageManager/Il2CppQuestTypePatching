@@ -169,7 +169,7 @@ namespace custom_types {
         /// types memory overhead to be significant.
         CUSTOM_TYPES_EXPORT static void UnregisterAll() {
             std::lock_guard lck(registrationMtx);
-            Register::typeIdx = kTypeDefinitionIndexInvalid;
+            Register::typeIdx = kTypeDefinitionIndexInvalid - 1;
             for (auto itr : registeredTypes) {
                 itr->clear();
             }

@@ -8,7 +8,9 @@
 #include <unordered_set>
 
 namespace custom_types {
-    TypeDefinitionIndex Register::typeIdx = kTypeDefinitionIndexInvalid;
+    // Start at kTypeDefinitionIndexInvalid - 1 (-2) so custom type indices never collide with
+    // IL2CPP's kTypeDefinitionIndexInvalid (-1) sentinel.
+    TypeDefinitionIndex Register::typeIdx = kTypeDefinitionIndexInvalid - 1;
 
     Il2CppType* TypeRegistration::createType() {
         // Create type using typeIdx
@@ -21,8 +23,8 @@ namespace custom_types {
         type->num_mods = 0;
         // TODO: Unclear if this is always the case
         type->pinned = 0;
-        // TODO: Change this for value types and other type enums
         type->type = typeEnum();
+        type->valuetype = (type->type == Il2CppTypeEnum::IL2CPP_TYPE_VALUETYPE) ? 1 : 0;
         // This should be a unique number, assigned when each new type is created.
         type->data.__klassIndex = Register::typeIdx--;
         custom_types::logger.debug("Made new type: {}, idx: {}", fmt::ptr(type), type->data.__klassIndex);
@@ -228,9 +230,23 @@ namespace custom_types {
         k->klass = k;
         // Unless the class is used in native code, this isn't necessary
         k->native_size = -1;
-        // Size is set from sizeof(T)
-        k->actualSize = size();
-        k->instance_size = size();
+        // Size is set from sizeof(T); for value types IL2CPP expects boxed size (Il2CppObject + payload)
+        // in instance_size/actualSize and unboxed payload size in stack_slot_size.
+        bool const isValueType = type->type == Il2CppTypeEnum::IL2CPP_TYPE_VALUETYPE;
+        if (isValueType) {
+            auto const boxedSize = static_cast<uint32_t>(sizeof(Il2CppObject) + size());
+            k->actualSize = boxedSize;
+            k->instance_size = boxedSize;
+#ifdef UNITY_6
+            k->stack_slot_size = static_cast<uint32_t>(size());
+#endif
+        } else {
+            k->actualSize = static_cast<uint32_t>(size());
+            k->instance_size = static_cast<uint32_t>(size());
+#ifdef UNITY_6
+            k->stack_slot_size = sizeof(void*);
+#endif
+        }
         k->gc_desc = nullptr;
         k->size_inited = 1;
         // Methods are set after processing methods
@@ -289,12 +305,10 @@ namespace custom_types {
 
         // TypeDefinition unused, can set to nullptr
         k->typeMetadataHandle = nullptr;
-        if (type->type != Il2CppTypeEnum::IL2CPP_TYPE_VALUETYPE) {
-            k->nullabletype = true;
-        }
+        // nullabletype is only true for System.Nullable<T>, not reference types (calloc zeroes it).
         k->is_byref_like = 0;
-        // TODO: is this valid?
-        k->token = -1;
+        // Use 0 instead of -1: 0xFFFFFFFF sets IL2CPP_TOKEN_PARAM_DEF (0x08000000), crashing GetCustomAttributes.
+        k->token = 0;
         // TODO: See if this is always the case
         k->unity_user_data = nullptr;
         // Just assume we DO have references. This is used for cleanup checks, and ensures our instances held within our custom type
@@ -335,6 +349,8 @@ namespace custom_types {
             // See: Class.cpp:1012
             SAFE_ABORT("SAY NO TO STATIC FIELDS!");
         }
+        int32_t const fieldOffsetBase =
+            (typeEnum() == Il2CppTypeEnum::IL2CPP_TYPE_VALUETYPE) ? static_cast<int32_t>(sizeof(Il2CppObject)) : 0;
         k->field_count = fields.size() + staticFields.size();
         if (k->field_count > 0) {
             k->fields = reinterpret_cast<FieldInfo*>(calloc(k->field_count, sizeof(FieldInfo)));
@@ -346,7 +362,7 @@ namespace custom_types {
                     .name = f->name(),
                     .type = attributized,
                     .parent = k,
-                    .offset = f->offset(),
+                    .offset = f->offset() + fieldOffsetBase,
                     // TODO: Need to swap out token to use something that is reverse mapped in a CT hook
                     .token = static_cast<uint32_t>(f->type()->attrs | f->fieldAttributes()),
                 };
@@ -617,6 +633,7 @@ namespace custom_types {
         k->has_finalize = k->vtable[objectFinalize->slot].method != objectFinalize;
         // TODO: Allow cctor to exist someday
         k->has_cctor = false;
+        k->cctor_finished_or_no_cctor = 1;
 
         auto methods = getMethods();
         k->method_count = methods.size();

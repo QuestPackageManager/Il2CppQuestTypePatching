@@ -21,6 +21,41 @@ bool MetadataHandleSet(Il2CppType const* ty) {
     return ((uint64_t) ty->data.typeHandle >> 32);
 }
 
+// Custom types use negative indices starting at kTypeDefinitionIndexInvalid - 1 (-2) so
+// kTypeDefinitionIndexInvalid (-1) passes through untouched to IL2CPP.
+std::optional<size_t> customClassIndexFromTypeDefIndex(TypeDefinitionIndex index) {
+    constexpr TypeDefinitionIndex firstCustomIdx = kTypeDefinitionIndexInvalid - 1;
+    if (index > firstCustomIdx) {
+        return std::nullopt;
+    }
+    auto idx = static_cast<size_t>(static_cast<int64_t>(firstCustomIdx) - static_cast<int64_t>(index));
+    if (idx >= custom_types::Register::classes.size()) {
+        return std::nullopt;
+    }
+    return idx;
+}
+
+std::optional<Il2CppClass*> findCustomClassForType(Il2CppType const* typ) {
+    if (!typ || MetadataHandleSet(typ)) {
+        return std::nullopt;
+    }
+    if (typ->type != IL2CPP_TYPE_CLASS && typ->type != IL2CPP_TYPE_VALUETYPE) {
+        return std::nullopt;
+    }
+    auto idx = customClassIndexFromTypeDefIndex(typ->data.__klassIndex);
+    if (!idx) {
+        return std::nullopt;
+    }
+#ifndef NO_VERBOSE_LOGS
+    custom_types::logger.debug("Returning custom class with idx {} for type: {}!", *idx, fmt::ptr(typ));
+#endif
+    auto* k = custom_types::Register::classes[*idx];
+    if (k == nullptr) {
+        custom_types::logger.warn("Class at idx: {} is null!", *idx);
+    }
+    return k;
+}
+
 template <class... TArgs>
 struct Hook_FromIl2CppTypeMain {
     using func_t = Il2CppClass* (*) (TArgs...);
@@ -35,27 +70,11 @@ Il2CppClass* Hook_FromIl2CppTypeMain<TArgs...>::hook_m_FromIl2CppType(TArgs... a
         custom_types::logger.warn("FromIl2CppType was given a null Il2CppType*! Returning a null!");
         return nullptr;
     }
+    if (auto klass = findCustomClassForType(typ)) {
+        return *klass;
+    }
     // preliminary check, if the metadata handle is not set this could be ours
     bool shouldBeOurs = !MetadataHandleSet(typ);
-    // klassIndex is only meaningful for these types
-    if (shouldBeOurs && (typ->type == IL2CPP_TYPE_CLASS || typ->type == IL2CPP_TYPE_VALUETYPE) && typ->data.__klassIndex < 0) {
-        shouldBeOurs = true;
-        // If the type matches our type
-        size_t idx = kTypeDefinitionIndexInvalid - typ->data.__klassIndex;
-#ifndef NO_VERBOSE_LOGS
-        custom_types::logger.debug("Custom idx: {} for type: {}", idx, fmt::ptr(typ));
-#endif
-        if (idx < custom_types::Register::classes.size() && idx >= 0) {
-#ifndef NO_VERBOSE_LOGS
-            custom_types::logger.debug("Returning custom class with idx {}!", idx);
-#endif
-            auto* k = custom_types::Register::classes[idx];
-            if (k == nullptr) {
-                custom_types::logger.warn("Class at idx: {} is null!", idx);
-            }
-            return k;
-        }
-    }
     // Otherwise, return orig
     auto klass = FromIl2CppType(args...);
     if (shouldBeOurs) {
@@ -91,12 +110,11 @@ MAKE_HOOK(Class_Init, (nullptr), bool, Il2CppClass* klass) {
     }
 
     auto typ = klass->this_arg;
-    if (!MetadataHandleSet(&typ) && (typ.type == IL2CPP_TYPE_CLASS || typ.type == IL2CPP_TYPE_VALUETYPE) && typ.data.__klassIndex < 0) {
-        auto idx = kTypeDefinitionIndexInvalid - typ.data.__klassIndex;
-        if (idx < (int) custom_types::Register::classes.size() && idx >= 0) {
+    if (!MetadataHandleSet(&typ) && (typ.type == IL2CPP_TYPE_CLASS || typ.type == IL2CPP_TYPE_VALUETYPE)) {
+        if (auto idx = customClassIndexFromTypeDefIndex(typ.data.__klassIndex)) {
             // This is a custom class. Skip it.
 #ifndef NO_VERBOSE_LOGS
-            logger.debug("custom idx: {}", idx);
+            logger.debug("custom idx: {}", *idx);
 #endif
 #ifdef UNITY_6
             return;
@@ -122,30 +140,18 @@ MAKE_HOOK(GlobalMetadata_GetTypeInfoFromHandle, (nullptr), Il2CppClass*, Il2CppM
     CastHelper caster;
     caster.handle = handle;
     auto index = caster.index;
-    if (index < 0) {
-        // index is either invalid or one of ours
-        size_t idx = kTypeDefinitionIndexInvalid - index;
-        custom_types::logger.debug("custom idx: {}", idx);
-        if (idx < custom_types::Register::classes.size() && idx >= 0) {
-            custom_types::logger.debug("Returning custom class with idx {}!", idx);
-            auto* k = custom_types::Register::classes[idx];
-            return k;
-        }
+    if (auto idx = customClassIndexFromTypeDefIndex(index)) {
+        custom_types::logger.debug("Returning custom class with idx {}!", *idx);
+        return custom_types::Register::classes[*idx];
     }
     custom_types::logger.warn("Calling orig with likely broken type handle!");
     return GlobalMetadata_GetTypeInfoFromHandle(handle);
 }
 
 MAKE_HOOK(GlobalMetadata_GetTypeInfoFromTypeDefinitionIndex, (nullptr), Il2CppClass*, TypeDefinitionIndex index) {
-    if (index < 0) {
-        // index is either invalid or one of ours
-        size_t idx = kTypeDefinitionIndexInvalid - index;
-        custom_types::logger.debug("custom idx: {}", idx);
-        if (idx < custom_types::Register::classes.size() && idx >= 0) {
-            custom_types::logger.debug("Returning custom class with idx {}!", idx);
-            auto* k = custom_types::Register::classes[idx];
-            return k;
-        }
+    if (auto idx = customClassIndexFromTypeDefIndex(index)) {
+        custom_types::logger.debug("Returning custom class with idx {}!", *idx);
+        return custom_types::Register::classes[*idx];
     }
     // Otherwise, return orig
     return GlobalMetadata_GetTypeInfoFromTypeDefinitionIndex(index);
@@ -171,6 +177,14 @@ MAKE_HOOK(Class_FromName, (nullptr), Il2CppClass*, Il2CppImage const* image, cha
         return *klass;
     }
     return Class_FromName(image, namespaze, name);
+}
+
+MAKE_HOOK(Type_GetClass, (nullptr), Il2CppClass*, Il2CppType const* type) {
+    // Unity 6.3 inlines metadata-handle conversion in Type::GetClass, bypassing our handle hook.
+    if (auto klass = findCustomClassForType(type)) {
+        return *klass;
+    }
+    return Type_GetClass(type);
 }
 #endif
 
@@ -203,17 +217,17 @@ namespace custom_types {
         if (found == table.end()) {
             return nullptr;
         }
-        // Custom handles encode a negative 32-bit type index with zero upper bits.
+        // Custom handles encode a negative 32-bit type index (<= -2) with zero upper bits.
         auto handle = reinterpret_cast<uintptr_t>(found->second);
         constexpr auto maxIndex = std::numeric_limits<uint32_t>::max();
-        if (handle > maxIndex || handle <= std::numeric_limits<int32_t>::max()) {
+        if (handle >= maxIndex || handle <= std::numeric_limits<int32_t>::max()) {
             return nullptr;
         }
-        size_t index = maxIndex - handle;
-        if (index >= classes.size()) {
+        auto index = customClassIndexFromTypeDefIndex(static_cast<TypeDefinitionIndex>(static_cast<uint32_t>(handle)));
+        if (!index) {
             return nullptr;
         }
-        auto* klass = classes[index];
+        auto* klass = classes[*index];
         if (!klass || klass->image != image) {
             return nullptr;
         }
@@ -288,7 +302,7 @@ namespace custom_types {
         // defined.
         metadata->customAttributeStart = 0;
         img->customAttributeCount = 0;
-        metadata->entryPointIndex = 0;
+        metadata->entryPointIndex = -1;
         // TODO: Populate this in a more reasonable way
         // auto* codegen = new Il2CppCodeGenModule{Il2CppCodeGenModule{
         //     .moduleName = name.data(),
@@ -347,12 +361,18 @@ namespace custom_types {
                 logger.warn("Failed to find 1st bl in il2cpp_type_get_class_or_element_class!");
             }
 #ifdef UNITY_6_3
-            // Unity 6.3 inlines handle conversion; intercept Image::ClassFromName first.
+            // Unity 6.3 inlines handle conversion; intercept Image::ClassFromName and Type::GetClass first.
             auto class_from_name = cs::find_nth_b<1, false, -1, 4>(reinterpret_cast<uint32_t const*>(i2c::functions::class_from_name));
             if (!class_from_name) {
                 SAFE_ABORT("Failed to find Class::FromName from il2cpp_class_from_name");
             }
             INSTALL_HOOK(logger, Class_FromName, reinterpret_cast<void*>(*class_from_name));
+
+            auto type_get_class_impl = cs::find_nth_b<1, false, 0, 64>(reinterpret_cast<uint32_t const*>(i2c::functions::type_get_class));
+            if (!type_get_class_impl) {
+                SAFE_ABORT("Failed to find Type::GetClass from il2cpp_type_get_class");
+            }
+            INSTALL_HOOK(logger, Type_GetClass, reinterpret_cast<void*>(*type_get_class_impl));
 #endif
 
 #ifdef CT_USE_GCDESCRIPTOR_DEBUG

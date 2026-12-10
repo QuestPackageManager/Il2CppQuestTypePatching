@@ -55,7 +55,9 @@ namespace custom_types {
             info->name = csharpName();
             info->invoker_method = invoker();
             info->methodPointer = methodPointer();
-            info->name = csharpName();
+#ifdef UNITY_6
+            info->virtualMethodPointer = info->methodPointer;
+#endif
             info->return_type = returnType();
             info->slot = kInvalidIl2CppMethodSlot;
             auto ps = params();
