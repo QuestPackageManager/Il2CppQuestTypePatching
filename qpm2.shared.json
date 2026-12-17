@@ -64,7 +64,7 @@
         "qmod": "none"
       },
       "beatsaber-hook": {
-        "versionRange": "^9.5.0",
+        "versionRange": "^10.0.0",
         "qmod": "required"
       },
       "paper2_scotland2": {
@@ -136,8 +136,8 @@
       "restoredEnv": {}
     },
     "beatsaber-hook": {
-      "restoredVersion": "9.5.0",
-      "qpkgChecksum": "96c4b6d51af0cf582060987f195702253057fc6c45c8532a8098d6864ba7fd4f",
+      "restoredVersion": "10.0.0",
+      "qpkgChecksum": "8044cb3c1bac4959443e696d618f9974a2e42aecc4f5d663ec4c275b2d69b532",
       "restoredBinaries": [
         "build/libbeatsaber-hook.so"
       ],

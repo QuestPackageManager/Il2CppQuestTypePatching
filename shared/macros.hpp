@@ -5,6 +5,7 @@
 #include "register.hpp"
 #include "types.hpp"
 #include "util.hpp"
+#include "beatsaber-hook/exceptions.hpp"
 #include "beatsaber-hook/members.hpp"
 #include "beatsaber-hook/types.hpp"
 #include "beatsaber-hook/utils.hpp"
@@ -528,7 +529,7 @@ static ___TargetType* New_ctor(auto&&... args) { \
     static_assert(::custom_types::Decomposer<decltype(&___TargetType::name)>::convertible<decltype(args)...>(), "Arguments provided to New_ctor must be convertible to the constructor!"); \
     ___TargetType* obj; \
     if constexpr (Manual) { \
-        obj = reinterpret_cast<___TargetType*>(::i2c::create_manual(___TypeRegistration::klass_ptr)); \
+        obj = reinterpret_cast<___TargetType*>(::i2c::value_or_throw(::i2c::create_manual(___TypeRegistration::klass_ptr))); \
     } else { \
         ::i2c::functions::initialize(); \
         obj = reinterpret_cast<___TargetType*>(::i2c::functions::object_new(___TypeRegistration::klass_ptr)); \
