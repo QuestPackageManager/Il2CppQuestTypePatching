@@ -1,7 +1,7 @@
 {
   "configVersion": "2.0.0",
   "id": "custom-types",
-  "version": "0.21.2",
+  "version": "1.1.1",
   "additionalData": {
     "description": "",
     "license": "",
@@ -53,19 +53,19 @@
   },
   "dependencies": {
     "paper2_scotland2": {
-      "versionRange": "^4.7.0",
+      "versionRange": "^4.9.0",
       "qmod": "required"
     },
     "flamingo": {
-      "versionRange": "^1.1.2",
+      "versionRange": "^1.3.4",
       "qmod": "required"
     },
     "beatsaber-hook": {
-      "versionRange": "^10.0.0",
+      "versionRange": "^10.1.0",
       "qmod": "required"
     },
     "scotland2": {
-      "versionRange": "^0.1.10",
+      "versionRange": "^0.2.0",
       "qmod": "none"
     }
   },

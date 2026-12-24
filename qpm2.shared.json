@@ -3,7 +3,7 @@
   "config": {
     "configVersion": "2.0.0",
     "id": "custom-types",
-    "version": "0.21.2",
+    "version": "1.1.1",
     "additionalData": {
       "description": "",
       "author": "",
@@ -55,20 +55,20 @@
       "id": "custom-types"
     },
     "dependencies": {
-      "flamingo": {
-        "versionRange": "^1.1.2",
-        "qmod": "required"
-      },
       "scotland2": {
-        "versionRange": "^0.1.10",
+        "versionRange": "^0.2.0",
         "qmod": "none"
       },
-      "beatsaber-hook": {
-        "versionRange": "^10.0.0",
+      "paper2_scotland2": {
+        "versionRange": "^4.9.0",
         "qmod": "required"
       },
-      "paper2_scotland2": {
-        "versionRange": "^4.7.0",
+      "flamingo": {
+        "versionRange": "^1.3.4",
+        "qmod": "required"
+      },
+      "beatsaber-hook": {
+        "versionRange": "^10.1.0",
         "qmod": "required"
       }
     },
@@ -91,6 +91,14 @@
     }
   },
   "restoredDependencies": {
+    "scotland2": {
+      "restoredVersion": "0.2.0",
+      "qpkgChecksum": "8beee8a6bda628d0aec930e28c8fbf5a826b2234338990c154d1e59beb53d1a9",
+      "restoredBinaries": [
+        "build/libsl2.so"
+      ],
+      "restoredEnv": {}
+    },
     "capstone": {
       "restoredVersion": "5.0.10",
       "qpkgChecksum": "b151714a7867572f4b72b3ce504e46e35ca43682de1eeb972f33d2d32c9136fd",
@@ -99,12 +107,10 @@
       ],
       "restoredEnv": {}
     },
-    "scotland2": {
-      "restoredVersion": "0.1.10",
-      "qpkgChecksum": "3588cd163e5cf7c6dd00e2a09d314fe0fd91f1224c47c27d79a5a7ba636804dd",
-      "restoredBinaries": [
-        "build/libsl2.so"
-      ],
+    "mod-scripts": {
+      "restoredVersion": "1.1.0",
+      "qpkgChecksum": "123c20b38ea0b91c6edd8d41add2dccd3a4c3ef9683acd6fabd19b53be6fb525",
+      "restoredBinaries": [],
       "restoredEnv": {}
     },
     "libil2cpp": {
@@ -113,40 +119,34 @@
       "restoredBinaries": [],
       "restoredEnv": {}
     },
-    "flamingo": {
-      "restoredVersion": "1.3.3",
-      "qpkgChecksum": "0e0e706fd3130af5930d04a264289c05ad3dde14d8a75d63de8b7d3e31f02eac",
-      "restoredBinaries": [
-        "build/libflamingo.so"
-      ],
-      "restoredEnv": {}
-    },
-    "mod-scripts": {
-      "restoredVersion": "1.0.4",
-      "qpkgChecksum": "aa6df48f2cdef33e615d2b778851c39ed37165bf230cae860b1ccbee57d799f4",
+    "fmt": {
+      "restoredVersion": "12.2.1",
+      "qpkgChecksum": "918012cba1ed2c388ffab91a7bf66e101d0afea8581f0aad9d971097f4217e7d",
       "restoredBinaries": [],
       "restoredEnv": {}
     },
-    "paper2_scotland2": {
-      "restoredVersion": "4.8.1",
-      "qpkgChecksum": "da6439e3f0f09384cdcf95ee5329ad990ae8d0f96b0e661b093231a955b21f75",
-      "restoredBinaries": [
-        "build/arm64-v8a/libpaper2_scotland2.so"
-      ],
-      "restoredEnv": {}
-    },
     "beatsaber-hook": {
-      "restoredVersion": "10.0.0",
-      "qpkgChecksum": "8044cb3c1bac4959443e696d618f9974a2e42aecc4f5d663ec4c275b2d69b532",
+      "restoredVersion": "10.1.0",
+      "qpkgChecksum": "cbd28dda50ad6eee2eb8efdb7e403e03cef36c911841bffbee158b88abb021e2",
       "restoredBinaries": [
         "build/libbeatsaber-hook.so"
       ],
       "restoredEnv": {}
     },
-    "fmt": {
-      "restoredVersion": "12.2.1",
-      "qpkgChecksum": "918012cba1ed2c388ffab91a7bf66e101d0afea8581f0aad9d971097f4217e7d",
-      "restoredBinaries": [],
+    "flamingo": {
+      "restoredVersion": "1.3.4",
+      "qpkgChecksum": "a80da814f2312fa9d92ee012adeaee0ef028dc6aba15abbe9553be5982d8b51b",
+      "restoredBinaries": [
+        "build/libflamingo.so"
+      ],
+      "restoredEnv": {}
+    },
+    "paper2_scotland2": {
+      "restoredVersion": "4.9.0",
+      "qpkgChecksum": "89c71c75d4c1a000807d7201a7cae8f9e850e5e2ee721398db1e25e035df02fc",
+      "restoredBinaries": [
+        "build/arm64-v8a/libpaper2_scotland2.so"
+      ],
       "restoredEnv": {}
     }
   },
